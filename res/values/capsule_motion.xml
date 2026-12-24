@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CapsuleSheetMotion">
+        <item name="android:windowEnterAnimation">@anim/capsule_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/capsule_sheet_exit</item>
+    </style>
+    <style name="CapsuleDialogMotion">
+        <item name="android:windowEnterAnimation">@anim/capsule_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/capsule_dialog_exit</item>
+    </style>
+</resources>

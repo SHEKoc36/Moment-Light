@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp" android:viewportWidth="144" android:viewportHeight="144">
+    <group android:rotation="-22" android:pivotX="72" android:pivotY="72" android:scaleX="0.86" android:scaleY="0.86">
+        <group android:name="left" android:pivotX="52" android:pivotY="72">
+            <path android:fillColor="#FFDC55" android:strokeColor="#242421" android:strokeWidth="1.3"
+                android:strokeLineJoin="round" android:pathData="M72,56 L47,56 A16,16 0,0 0,47 88 L72,88 Z"/>
+            <path android:fillColor="#00000000" android:strokeColor="#CCFFFFFF" android:strokeWidth="1.8"
+                android:strokeLineCap="round" android:pathData="M38,65 Q41,60 48,60"/>
+        </group>
+        <group android:name="right" android:pivotX="92" android:pivotY="72">
+            <path android:fillColor="#FFFEFA" android:strokeColor="#242421" android:strokeWidth="1.3"
+                android:strokeLineJoin="round" android:pathData="M72,56 L97,56 A16,16 0,0 1,97 88 L72,88 Z"/>
+        </group>
+        <path android:name="spark" android:fillColor="#FFDC55" android:fillAlpha="0"
+            android:pathData="M72,65 Q73.3,70.7 79,72 Q73.3,73.3 72,79 Q70.7,73.3 65,72 Q70.7,70.7 72,65 Z"/>
+    </group>
+</vector>

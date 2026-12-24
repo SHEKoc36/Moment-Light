@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CapsuleLaunch" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/capsule_start_background</item>
+        <item name="android:colorAccent">#FFDC55</item>
+        <item name="android:statusBarColor">@color/capsule_start_background</item>
+        <item name="android:navigationBarColor">@color/capsule_start_background</item>
+    </style>
+    <style name="CapsuleLaunchLight" parent="CapsuleLaunch">
+        <item name="android:windowBackground">#FFFEFA</item>
+    </style>
+    <style name="CapsuleLaunchDark" parent="CapsuleLaunch">
+        <item name="android:windowBackground">#2A2C26</item>
+    </style>
+</resources>

@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.shekoc36.momentlight" android:versionCode="19" android:versionName="0.4.1-beta">
+    <queries><package android:name="io.github.shekoc36.infiniteprogress" /></queries>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <application android:allowBackup="false" android:fullBackupContent="false" android:label="灵感胶囊 · 开源版" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:debuggable="false" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
+        <provider android:name=".ProgressProvider" android:authorities="io.github.shekoc36.momentlight.progress" android:exported="true" />
+        <activity android:name=".CaptureActivity" android:exported="false" android:theme="@style/CapsuleCaptureEntry" android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="adjustNothing" />
+        <activity android:name=".DiagnosticsActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="true" android:theme="@style/CapsuleLaunch">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled floating quick capture capsule" />
+        </service>
+        <service android:name=".CapsuleTile" android:exported="true" android:label="记录胶囊 · 开源版" android:icon="@drawable/ic_stat_capsule" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
+        <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>
+        </receiver>
+    </application>
+</manifest>

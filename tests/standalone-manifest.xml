@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.shekoc36.momentlight.tests" android:versionCode="2" android:versionName="2.0">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application android:label="Capsule isolated tests" android:debuggable="false" android:allowBackup="false">
+        <receiver android:name="io.github.shekoc36.momentlight.ReminderReceiver" android:exported="false" />
+    </application>
+    <instrumentation android:name="io.github.shekoc36.momentlight.DeleteTestRunner" android:targetPackage="io.github.shekoc36.momentlight.tests" android:functionalTest="true" android:handleProfiling="false" />
+    <instrumentation android:name="io.github.shekoc36.momentlight.FeatureTestRunner" android:targetPackage="io.github.shekoc36.momentlight.tests" android:functionalTest="true" android:handleProfiling="false" />
+    <instrumentation android:name="io.github.shekoc36.momentlight.BatchDeleteTestRunner" android:targetPackage="io.github.shekoc36.momentlight.tests" android:functionalTest="true" android:handleProfiling="false" />
+    <instrumentation android:name="io.github.shekoc36.momentlight.ReminderPolicyTestRunner" android:targetPackage="io.github.shekoc36.momentlight.tests" android:functionalTest="true" android:handleProfiling="false" />
+</manifest>

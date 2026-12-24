@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CapsuleLaunch" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/capsule_start_background</item>
+        <item name="android:colorAccent">#FFDC55</item>
+        <item name="android:statusBarColor">@color/capsule_start_background</item>
+        <item name="android:navigationBarColor">@color/capsule_start_background</item>
+        <item name="android:windowSplashScreenBackground">@color/capsule_start_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/capsule_start_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">480</item>
+    </style>
+    <style name="CapsuleLaunchLight" parent="CapsuleLaunch">
+        <item name="android:windowBackground">#FFFEFA</item>
+        <item name="android:windowSplashScreenBackground">#FFFEFA</item>
+        <item name="android:statusBarColor">#FFFEFA</item>
+        <item name="android:navigationBarColor">#FFFEFA</item>
+    </style>
+    <style name="CapsuleLaunchDark" parent="CapsuleLaunch">
+        <item name="android:windowBackground">#2A2C26</item>
+        <item name="android:windowSplashScreenBackground">#2A2C26</item>
+        <item name="android:statusBarColor">#2A2C26</item>
+        <item name="android:navigationBarColor">#2A2C26</item>
+    </style>
+</resources>

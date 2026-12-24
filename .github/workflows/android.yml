@@ -1,0 +1,72 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Android SDK
+        run: |
+          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-35" "build-tools;35.0.0"
+      - run: ./tests/run-policy-tests.ps1
+      - run: python -X utf8 tests/verify-migration.py
+      - run: ./build.ps1
+      - run: ./tests/build-standalone-tests.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apks
+          retention-days: 1
+          path: |
+            build/Moment-Light-Debug.apk
+            tests/build-standalone/Capsule-standalone-tests.apk
+
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: debug-apks
+      - name: Start Android 15 and run isolated checks
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo chown "$(id -un)" /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "emulator" "$image" >/dev/null
+          echo no | avdmanager create avd -n test -k "$image"
+          emulator -avd test -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -no-metrics >/tmp/emulator.log 2>&1 &
+          trap 'tail -30 /tmp/emulator.log' ERR
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          app=io.github.shekoc36.momentlight
+          adb install -g build/Moment-Light-Debug.apk
+          adb shell am start -W -n "$app/.MainActivity"
+          sleep 3
+          adb shell pidof "$app" || { adb logcat -d -b crash; exit 1; }
+          adb install -g tests/build-standalone/Capsule-standalone-tests.apk
+          for runner in FeatureTestRunner DeleteTestRunner BatchDeleteTestRunner ReminderPolicyTestRunner; do
+            adb shell am instrument -w "$app.tests/$app.$runner" | tee /tmp/result
+            grep -q 'PASS:' /tmp/result
+          done
+          adb emu kill
