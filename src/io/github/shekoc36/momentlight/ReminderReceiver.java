@@ -154,7 +154,14 @@ public class ReminderReceiver extends BroadcastReceiver {
         if(selected.isEmpty())return 0;int removed=0;
         try(Store db=new Store(c)){
             SQLiteDatabase sql=db.getWritableDatabase();sql.beginTransaction();
-            try{for(long id:selected){if(db.deleteCapsule(id))removed++;cancel(c,id);}sql.setTransactionSuccessful();}
+            try{
+                for(long id:selected)if(db.deleteCapsule(id))removed++;
+                // Recovery also needs NotificationManager. Keep all alarms intact
+                // until notification cancellation has succeeded for the entire batch.
+                for(long id:selected)cancelNotification(c,id);
+                for(long id:selected)cancelAlarm(c,id);
+                sql.setTransactionSuccessful();
+            }
             finally{sql.endTransaction();}
         }catch(RuntimeException failure){
             try{reschedulePending(c);}catch(RuntimeException recovery){failure.addSuppressed(recovery);}throw failure;
@@ -177,7 +184,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 if(ProgressBridge.linked(c,db,id))return false;
                 if(x==null||inspiration(x.kind)||"done".equals(x.status)||status.equals(x.status))return false;
                 if("pending".equals(status)&&!"doing".equals(x.status))return false;
-                changed=db.changeState(id,status,System.currentTimeMillis());cancel(c,id);sql.setTransactionSuccessful();
+                changed=db.changeState(id,status,System.currentTimeMillis());
+                cancelNotification(c,id);
+                cancelAlarm(c,id);
+                sql.setTransactionSuccessful();
             }finally{sql.endTransaction();}
         }catch(RuntimeException failure){try{reschedulePending(c);}catch(RuntimeException recovery){failure.addSuppressed(recovery);}throw failure;}
         safeReplan(c);return changed;

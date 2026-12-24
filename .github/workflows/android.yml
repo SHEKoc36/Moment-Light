@@ -76,8 +76,10 @@ jobs:
           sleep 3
           adb shell pidof "$app" || { adb logcat -d -b crash; exit 1; }
           adb install -g tests/build-standalone/Capsule-standalone-tests.apk
+          failed=0
           for runner in FeatureTestRunner DeleteTestRunner BatchDeleteTestRunner ReminderPolicyTestRunner; do
             adb shell am instrument -w "$app.tests/$app.$runner" | tee /tmp/result
-            grep -q 'PASS:' /tmp/result
+            grep -q 'PASS:' /tmp/result || failed=1
           done
           adb emu kill
+          exit "$failed"
