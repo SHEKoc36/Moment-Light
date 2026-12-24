@@ -53,10 +53,21 @@ jobs:
           sudo chown "$(id -un)" /dev/kvm
           image="system-images;android-35;google_apis;x86_64"
           sdkmanager "emulator" "$image" >/dev/null
-          echo no | avdmanager create avd -n test -k "$image"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n test -k "$image" -p "$ANDROID_AVD_HOME/test.avd"
+          test -s "$ANDROID_AVD_HOME/test.ini"
+          emulator -list-avds | grep -Fx test
           emulator -avd test -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -no-metrics >/tmp/emulator.log 2>&1 &
           trap 'tail -30 /tmp/emulator.log' ERR
-          timeout 180 adb wait-for-device
+          pid=$!
+          adb start-server
+          for i in {1..90}; do
+            kill -0 "$pid"
+            if adb get-state 2>/dev/null | grep -q device; then break; fi
+            sleep 2
+          done
+          adb get-state
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
           app=io.github.shekoc36.momentlight
