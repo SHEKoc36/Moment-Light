@@ -20,7 +20,10 @@ if ($LASTEXITCODE) { throw 'aapt2 link failed' }
 $sources = Get-ChildItem src,build\generated -Recurse -Filter *.java | ForEach-Object FullName
 & "$jdk\bin\javac.exe" -encoding UTF-8 --release 17 -cp "$sdk\platforms\android-35\android.jar" -d build\classes $sources
 if ($LASTEXITCODE) { throw 'javac failed' }
-& "$bt\d8.bat" --min-api 26 --lib "$sdk\platforms\android-35\android.jar" --output build\res (Get-ChildItem build\classes -Recurse -Filter *.class | ForEach-Object FullName)
+# A single archive avoids the Windows batch command length limit on deep paths.
+& "$jdk\bin\jar.exe" cf build\app-classes.jar -C build\classes .
+if ($LASTEXITCODE) { throw 'Class archive failed' }
+& "$bt\d8.bat" --min-api 26 --lib "$sdk\platforms\android-35\android.jar" --output build\res build\app-classes.jar
 if ($LASTEXITCODE) { throw 'd8 failed' }
 Copy-Item build\base.apk build\unsigned.apk -Force
 Push-Location build\res

@@ -23,8 +23,9 @@ if ($originalR -cne $isolatedR) { throw 'Standalone resource IDs differ from pro
 $testSources = Get-ChildItem -LiteralPath "$testRoot\src" -Recurse -Filter *.java | ForEach-Object FullName
 & "$jdk\bin\javac.exe" -encoding UTF-8 --release 17 -cp "$androidJar;$productionClasses" -d "$output\classes" $testSources
 if ($LASTEXITCODE) { throw 'Standalone test compilation failed; rebuild production classes with latest API' }
-$allClasses = @(Get-ChildItem -LiteralPath $productionClasses,"$output\classes" -Recurse -Filter *.class | ForEach-Object FullName)
-& "$bt\d8.bat" --min-api 26 --lib $androidJar --output "$output\dex" $allClasses
+& "$jdk\bin\jar.exe" cf "$output\tests.jar" -C "$output\classes" .
+if ($LASTEXITCODE) { throw 'Test class archive failed' }
+& "$bt\d8.bat" --min-api 26 --lib $androidJar --output "$output\dex" "$projectRoot\build\app-classes.jar" "$output\tests.jar"
 if ($LASTEXITCODE) { throw 'Standalone combined dex failed' }
 Copy-Item -LiteralPath "$output\base.apk" -Destination "$output\unsigned.apk"
 & "$jdk\bin\jar.exe" uf "$output\unsigned.apk" -C "$output\dex" classes.dex
